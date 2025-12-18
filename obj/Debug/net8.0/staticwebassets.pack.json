@@ -1,0 +1,45 @@
+{
+  "Files": [
+    {
+      "Id": "Z:\\PnC\\Job Hunting\\UOB\\LibraryManagementSystem\\LibraryManagementSystem\\LibraryManagementSystem\\wwwroot\\books.html",
+      "PackagePath": "staticwebassets\\books.html"
+    },
+    {
+      "Id": "Z:\\PnC\\Job Hunting\\UOB\\LibraryManagementSystem\\LibraryManagementSystem\\LibraryManagementSystem\\wwwroot\\borrow.html",
+      "PackagePath": "staticwebassets\\borrow.html"
+    },
+    {
+      "Id": "Z:\\PnC\\Job Hunting\\UOB\\LibraryManagementSystem\\LibraryManagementSystem\\LibraryManagementSystem\\wwwroot\\css\\site.css",
+      "PackagePath": "staticwebassets\\css\\site.css"
+    },
+    {
+      "Id": "Z:\\PnC\\Job Hunting\\UOB\\LibraryManagementSystem\\LibraryManagementSystem\\LibraryManagementSystem\\wwwroot\\index.html",
+      "PackagePath": "staticwebassets\\index.html"
+    },
+    {
+      "Id": "Z:\\PnC\\Job Hunting\\UOB\\LibraryManagementSystem\\LibraryManagementSystem\\LibraryManagementSystem\\wwwroot\\js\\api.js",
+      "PackagePath": "staticwebassets\\js\\api.js"
+    },
+    {
+      "Id": "Z:\\PnC\\Job Hunting\\UOB\\LibraryManagementSystem\\LibraryManagementSystem\\LibraryManagementSystem\\wwwroot\\members.html",
+      "PackagePath": "staticwebassets\\members.html"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.LibraryManagementSystem.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.LibraryManagementSystem.props",
+      "PackagePath": "build\\LibraryManagementSystem.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.LibraryManagementSystem.props",
+      "PackagePath": "buildMultiTargeting\\LibraryManagementSystem.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.LibraryManagementSystem.props",
+      "PackagePath": "buildTransitive\\LibraryManagementSystem.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

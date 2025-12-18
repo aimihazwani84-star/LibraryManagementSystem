@@ -1,0 +1,145 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Members</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <h1>Library Management System</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="books.html">Books</a>
+        <a href="borrow.html">Borrow</a>
+    </nav>
+
+    <h2>Members</h2>
+
+    <button onclick="openAddNewModal()">+ Add New Member</button>
+    <div id="createMemberModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateModal()">&times;</span>
+
+            <h3>Create New Member</h3>
+
+            <label>Name</label>
+            <input type="text" id="newName">
+
+            <label>Email</label>
+            <input type="text" id="newEmail">
+
+            <div class="modal-actions">
+                <button onclick="submitNewMember()">Save</button>
+                <button onclick="closeCreateModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th class="hide-cell">ID</th><th>Name</th><th>Email</th><th>Action</th></tr>
+        </thead>
+        <tbody id="members"></tbody>
+    </table>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function loadMembers() {
+            const data = await getAllMembers('members');
+            members.innerHTML = data.map(m =>
+                `<tr id="row-${m.id}">
+                        <td class="hide-cell">${m.id}</td>
+                        <td>${m.name}</td>
+                        <td>${m.email}</td>
+                        <td><button onclick="editMember(${m.id})">Update</button>
+                        <button onclick="deleteMember(${m.id})">Delete</button></td>
+                    </tr>`
+            ).join('');
+        }
+
+        function editMember(id) {
+            const row = document.getElementById(`row-${id}`);
+            const cells = row.children;
+
+            const name = cells[1].innerText;
+            const email = cells[2].innerText;
+
+            row.innerHTML = `
+             <td class="hide-cell">${id}</td>
+             <td><input type="text" id="name-${id}" value="${name}"></td>
+             <td><input type="text" id="email-${id}" value="${email}"></td>
+             <td>
+                 <button onclick="saveMember(${id})">Save</button>
+                 <button onclick="loadMembers()">Cancel</button>
+             </td>
+         `;
+        }
+
+        async function saveMember(id) {
+
+            const member = {
+                id: id,
+                name: document.getElementById(`name-${id}`).value,
+                email: document.getElementById(`email-${id}`).value
+            };
+
+            const res = await putMemberData('members', member);
+            if (!res.ok) {
+                throw new Error("Update failed");
+            }
+
+            alert("Member updated successfully");
+            loadMembers(); // refresh table
+        }
+
+        function openAddNewModal() {
+            document.getElementById("createMemberModal").style.display = "block";
+        }
+
+        function closeCreateModal() {
+            document.getElementById("createMemberModal").style.display = "none";
+            clearCreateForm();
+        }
+
+        function clearCreateForm() {
+            document.getElementById("newName").value = "";
+            document.getElementById("newEmail").value = "";
+        }
+
+        async function submitNewMember() {
+            const member = {
+                name: document.getElementById("newName").value,
+                email: document.getElementById("newEmail").value
+            };
+
+            if (!member.name) {
+                alert("Name is required");
+                return;
+            }
+
+            const res = await addMemberData('members', member);
+            if (!res.ok) {
+                throw new Error("Error creating member");
+            }
+
+            alert("Member created successfully");
+            closeCreateModal();
+            loadMembers(); // refresh table
+        }
+
+        async function deleteMember(id) {
+            if (!confirm("Are you sure you want to delete this member?")) return;
+
+            const res = await removeMemberData('members', id);
+            if (!res.ok) {
+                throw new Error("Delete member failed");
+            }
+
+            alert("Member deleted successfully");
+            loadMembers(); // refresh table
+        }
+
+        loadMembers();
+    </script>
+
+</body>
+</html>

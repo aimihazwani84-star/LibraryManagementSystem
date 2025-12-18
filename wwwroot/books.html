@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Books</title>
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <h1>Library Management System</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="members.html">Members</a>
+        <a href="borrow.html">Borrow</a>
+    </nav>
+
+    <h2>Books</h2>
+
+    <button onclick="openAddNewModal()">+ Add New Book</button>
+    <div id="createBookModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateModal()">&times;</span>
+
+            <h3>Create New Book</h3>
+
+            <label>Title</label>
+            <input type="text" id="newTitle">
+
+            <label>Author</label>
+            <input type="text" id="newAuthor">
+
+            <label>ISBN</label>
+            <input type="text" id="newIsbn">
+
+            <label>Available</label>
+            <select id="newIsAvailable">
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+            </select>
+
+            <div class="modal-actions">
+                <button onclick="submitNewBook()">Save</button>
+                <button onclick="closeCreateModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th class="hide-cell">ID</th><th>Title</th><th>Author</th><th>ISBN Number</th><th>Available</th><th>Action</th></tr>
+        </thead>
+        <tbody id="books"></tbody>
+    </table>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function loadBooks() {
+            const data = await getAllBooks('book');
+            books.innerHTML = data.map(b =>
+                `<tr id="row-${b.id}">
+                        <td class="hide-cell">${b.id}</td>
+                        <td>${b.title}</td>
+                        <td>${b.author}</td>
+                        <td>${b.isbn}</td>
+                        <td>${b.isAvailable ? "Yes" : "No"}</td>
+                        <td><button onclick="editBook(${b.id})">Update</button>
+                                 <button onclick="deleteBook(${b.id})">Delete</button></td>
+                    </tr>`
+            ).join('');
+        }
+
+        function editBook(id) {
+            const row = document.getElementById(`row-${id}`);
+            const cells = row.children;
+
+            const title = cells[1].innerText;
+            const author = cells[2].innerText;
+            const isbn = cells[3].innerText;
+            const isAvailable = cells[4].innerText === "Yes";
+
+            row.innerHTML = `
+                    <td class="hide-cell">${id}</td>
+                    <td><input type="text" id="title-${id}" value="${title}"></td>
+                    <td><input type="text" id="author-${id}" value="${author}"></td>
+                    <td><input type="text" id="isbn-${id}" value="${isbn}"></td>
+                    <td>
+                        <select id="available-${id}">
+                            <option value="true" ${isAvailable ? "selected" : ""}>Yes</option>
+                            <option value="false" ${!isAvailable ? "selected" : ""}>No</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button onclick="saveBook(${id})">Save</button>
+                        <button onclick="loadBooks()">Cancel</button>
+                    </td>
+                `;
+        }
+
+        async function saveBook(id) {
+
+            const book = {
+                id: id,
+                title: document.getElementById(`title-${id}`).value,
+                author: document.getElementById(`author-${id}`).value,
+                isbn: document.getElementById(`isbn-${id}`).value,
+                isAvailable: document.getElementById(`available-${id}`).value === "true"
+            };
+
+            const res = await putBookData('book', book);
+            if (!res.ok) {
+                throw new Error("Update failed");
+            }
+
+            alert("Book updated successfully");
+            loadBooks(); // refresh table
+        }
+
+        function openAddNewModal() {
+            document.getElementById("createBookModal").style.display = "block";
+        }
+
+        function closeCreateModal() {
+            document.getElementById("createBookModal").style.display = "none";
+            clearCreateForm();
+        }
+
+        function clearCreateForm() {
+            document.getElementById("newTitle").value = "";
+            document.getElementById("newAuthor").value = "";
+            document.getElementById("newIsbn").value = "";
+            document.getElementById("newIsAvailable").value = "true";
+        }
+
+        async function submitNewBook() {
+            const book = {
+                title: document.getElementById("newTitle").value,
+                author: document.getElementById("newAuthor").value,
+                isbn: document.getElementById("newIsbn").value,
+                isAvailable: document.getElementById("newIsAvailable").value === "true"
+            };
+
+            if (!book.title) {
+                alert("Title is required");
+                return;
+            }
+
+            if (!book.isbn) {
+                alert("ISBN number is required");
+                return;
+            }
+
+            const res = await addBookData('book', book);
+            if (!res.ok) {
+                throw new Error("Error creating book");
+            }
+
+            alert("Book created successfully");
+            closeCreateModal();
+            loadBooks(); // refresh table
+        }
+
+        async function deleteBook(id) {
+            if (!confirm("Are you sure you want to delete this book?")) return;
+
+            const res = await removeBookData('book', id);
+            if (!res.ok) {
+                throw new Error("Delete book failed");
+            }
+
+            alert("Book deleted successfully");
+            loadBooks(); // refresh table
+        }
+
+        loadBooks();
+    </script>
+
+</body>
+</html>
